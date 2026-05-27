@@ -1,0 +1,160 @@
+{
+  "entities": {
+    "User": {
+      "title": "使用者",
+      "description": "系統使用者資料，包含角色與基本資訊",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["ADMIN", "MANAGER", "INSTRUCTOR", "EMPLOYEE"] },
+        "department": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role"]
+    },
+    "Competency": {
+      "title": "職能項目",
+      "description": "職能模型中的各項能力指標",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "benchmark": { "type": "number", "description": "標準分" }
+      },
+      "required": ["name", "benchmark"]
+    },
+    "UserCompetency": {
+      "title": "員工職能分值",
+      "description": "記錄員工在特定職能上的得分",
+      "type": "object",
+      "properties": {
+        "competencyId": { "type": "string" },
+        "score": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["competencyId", "score"]
+    },
+    "Course": {
+      "title": "課程項目",
+      "description": "培訓課程詳細資訊",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "department": { "type": "string", "description": "所屬部門" },
+        "providerId": { "type": "string" },
+        "instructor": { "type": "string" },
+        "type": { "type": "string", "enum": ["ONLINE", "OFFLINE", "OJT", "HYBRID"] },
+        "startDate": { "type": "string", "format": "date-time" },
+        "endDate": { "type": "string", "format": "date-time" },
+        "location": { "type": "string" },
+        "capacity": { "type": "number" },
+        "status": { "type": "string", "enum": ["PLANNING", "PLANNED", "APPROVED", "OPEN", "COMPLETED", "CANCELLED", "DISMISSED"] },
+        "competencies": { "type": "array", "description": "關聯的職能標籤" },
+        "tnaDesign": { "type": "object", "description": "來自 TNA 的詳細課程設計內容" },
+        "versions": { "type": "array", "description": "課程設計的版本歷程" },
+        "currentVersion": { "type": "number", "description": "目前版本號碼" },
+        "dismissalNotes": { "type": "string", "description": "部門不挑選的原因說明" },
+        "isExported": { "type": "boolean", "description": "是否已匯出簽核單紀錄" }
+      },
+      "required": ["title", "type", "status"]
+    },
+    "Enrollment": {
+      "title": "報名紀錄",
+      "description": "員工報名課程的狀態與成效評估",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "status": { "type": "string", "enum": ["ENROLLED", "ATTENDED", "COMPLETED", "DROPPED"] },
+        "checkInTime": { "type": "string", "format": "date-time" },
+        "l1_reaction_score": { "type": "number" },
+        "l2_learning_score": { "type": "number" },
+        "l3_behavior_score": { "type": "number" },
+        "l4_results_score": { "type": "number" },
+        "certificateUrl": { "type": "string" }
+      },
+      "required": ["userId", "courseId", "status"]
+    },
+    "Provider": {
+      "title": "培訓機構/講師",
+      "description": "外部合作單位資訊",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["INSTITUTION", "INDEPENDENT"] },
+        "contact": { "type": "string" },
+        "email": { "type": "string" },
+        "rating": { "type": "number" },
+        "blacklisted": { "type": "boolean" }
+      },
+      "required": ["name", "type"]
+    },
+    "TrainingNeedResult": {
+      "title": "訓練需求分析結果",
+      "description": "儲存 AI 產出的訓練需求方向與計畫",
+      "type": "object",
+      "properties": {
+        "vision": { "type": "string" },
+        "directions": { "type": "array" },
+        "authorId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "autoSaved": { "type": "boolean" },
+        "assignments": { "type": "object", "description": "課程標題與部門的對映關係" }
+      },
+      "required": ["vision", "directions", "authorId"]
+    },
+    "Employee": {
+      "title": "主管同仁名冊",
+      "description": "公司主管與同仁資料群",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string" },
+        "name": { "type": "string" },
+        "department": { "type": "string" },
+        "title": { "type": "string" },
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "name", "department", "title", "email"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "使用者主檔"
+    },
+    "/users/{userId}/competencies/{compId}": {
+      "schema": "UserCompetency",
+      "description": "使用者個人的職能分值"
+    },
+    "/competencies/{compId}": {
+      "schema": "Competency",
+      "description": "職能常模定義"
+    },
+    "/courses/{courseId}": {
+      "schema": "Course",
+      "description": "課程資料"
+    },
+    "/enrollments/{enrollId}": {
+      "schema": "Enrollment",
+      "description": "選課與成效紀錄"
+    },
+    "/providers/{providerId}": {
+      "schema": "Provider",
+      "description": "外部機構與講師庫"
+    },
+    "/tna_results/{resultId}": {
+      "schema": "TrainingNeedResult",
+      "description": "需求分析歷史紀錄"
+    },
+    "/employees/{empId}": {
+      "schema": "Employee",
+      "description": "公司主管同仁名冊庫"
+    }
+  }
+}

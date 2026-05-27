@@ -1,0 +1,13 @@
+{
+  "name": "智慧人才發展管理平台 (EduTrain Pro)",
+  "description": "整合性數位訓練管理系統，涵蓋 TNA 需求分析、職能落差雷達圖、講師遴選與 ADDIE 完整生命週期管理。",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "職能落差視覺化分析",
+    "自動化課程推薦",
+    "QR Code 自動考勤系統",
+    "數位證書自動核發"
+  ]
+}
